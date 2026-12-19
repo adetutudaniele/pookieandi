@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -22,11 +22,12 @@ export type Database = {
           game_session_id: string
           id: string
           participant_id: string | null
-          payload: Json
+          payload: NonNullable<Json>
           result: Json | null
           round_id: string | null
           sequence: number
         }
+        ComputedFields: never
         Insert: {
           action_id: string
           action_type: string
@@ -34,7 +35,7 @@ export type Database = {
           game_session_id: string
           id?: string
           participant_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           result?: Json | null
           round_id?: string | null
           sequence?: number
@@ -46,7 +47,7 @@ export type Database = {
           game_session_id?: string
           id?: string
           participant_id?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           result?: Json | null
           round_id?: string | null
           sequence?: number
@@ -86,6 +87,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -122,6 +124,7 @@ export type Database = {
           participant_id: string
           participant_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           participant_id: string
@@ -154,6 +157,7 @@ export type Database = {
           status: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           connected_at?: string | null
           created_at?: string
@@ -193,6 +197,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           display_name?: string | null
           total_points?: number
@@ -213,17 +218,18 @@ export type Database = {
           game_session_id: string
           id: string
           participant_id: string
-          payload: Json
+          payload: NonNullable<Json>
           revealed_at: string | null
           round_id: string
           submission_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_session_id: string
           id?: string
           participant_id: string
-          payload?: Json
+          payload?: NonNullable<Json>
           revealed_at?: string | null
           round_id: string
           submission_type: string
@@ -233,7 +239,7 @@ export type Database = {
           game_session_id?: string
           id?: string
           participant_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           revealed_at?: string | null
           round_id?: string
           submission_type?: string
@@ -269,6 +275,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -291,6 +298,7 @@ export type Database = {
           participant_id: string | null
           room_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -327,35 +335,36 @@ export type Database = {
           active_game: string
           created_at: string
           expires_at: string
-          game_state: Json
+          game_state: NonNullable<Json>
           id: string
           invite_token: string
-          messages: Json
+          messages: NonNullable<Json>
           player1_connected: boolean
           player1_name: string
           player2_connected: boolean
           player2_name: string | null
           room_code: string
-          scores: Json
-          shown_prompts: Json
+          scores: NonNullable<Json>
+          shown_prompts: NonNullable<Json>
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active_game?: string
           created_at?: string
           expires_at?: string
-          game_state?: Json
+          game_state?: NonNullable<Json>
           id?: string
           invite_token?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           player1_connected?: boolean
           player1_name?: string
           player2_connected?: boolean
           player2_name?: string | null
           room_code: string
-          scores?: Json
-          shown_prompts?: Json
+          scores?: NonNullable<Json>
+          shown_prompts?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -363,17 +372,17 @@ export type Database = {
           active_game?: string
           created_at?: string
           expires_at?: string
-          game_state?: Json
+          game_state?: NonNullable<Json>
           id?: string
           invite_token?: string
-          messages?: Json
+          messages?: NonNullable<Json>
           player1_connected?: boolean
           player1_name?: string
           player2_connected?: boolean
           player2_name?: string | null
           room_code?: string
-          scores?: Json
-          shown_prompts?: Json
+          scores?: NonNullable<Json>
+          shown_prompts?: NonNullable<Json>
           status?: string
           updated_at?: string
         }
@@ -386,20 +395,21 @@ export type Database = {
           id: string
           round_number: number
           started_at: string
-          state: Json
+          state: NonNullable<Json>
           state_version: number
           status: string
           timer_duration_seconds: number | null
           timer_started_at: string | null
           timer_status: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           game_session_id: string
           id?: string
           round_number: number
           started_at?: string
-          state?: Json
+          state?: NonNullable<Json>
           state_version?: number
           status?: string
           timer_duration_seconds?: number | null
@@ -412,7 +422,7 @@ export type Database = {
           id?: string
           round_number?: number
           started_at?: string
-          state?: Json
+          state?: NonNullable<Json>
           state_version?: number
           status?: string
           timer_duration_seconds?: number | null
@@ -439,6 +449,7 @@ export type Database = {
           reason: string
           round_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_session_id?: string | null
@@ -484,16 +495,17 @@ export type Database = {
       session_history: {
         Row: {
           duration_minutes: number
-          final_scores: Json
+          final_scores: NonNullable<Json>
           id: string
           partner_name: string
           played_at: string
           rounds_played: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           duration_minutes?: number
-          final_scores?: Json
+          final_scores?: NonNullable<Json>
           id?: string
           partner_name?: string
           played_at?: string
@@ -502,7 +514,7 @@ export type Database = {
         }
         Update: {
           duration_minutes?: number
-          final_scores?: Json
+          final_scores?: NonNullable<Json>
           id?: string
           partner_name?: string
           played_at?: string
@@ -522,6 +534,7 @@ export type Database = {
           user_agent: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
