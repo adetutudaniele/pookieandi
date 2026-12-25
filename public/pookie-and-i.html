@@ -4229,7 +4229,7 @@ function getFullState() {
   return { state: JSON.parse(JSON.stringify(state)), activeGame };
 }
 
-function applyRemoteState(gs) {
+function applyRemoteState(gs, authoritativeGame) {
   if (!gs || !gs.state) return;
   syncPaused = true;
   Object.keys(gs.state).forEach(k => {
@@ -4237,8 +4237,9 @@ function applyRemoteState(gs) {
       Object.assign(state[k], gs.state[k]);
     }
   });
-  if (gs.activeGame && gs.activeGame !== activeGame) {
-    activeGame = gs.activeGame;
+  const nextGame = authoritativeGame || gs.activeGame;
+  if (nextGame && nextGame !== activeGame) {
+    activeGame = nextGame;
     buildNav();
   }
   buildMain();
@@ -4315,10 +4316,17 @@ function applyEngineSnapshot(snap) {
   renderScoreBar();
 
   // Legacy game state only re-renders when it actually changed.
-  const sig = JSON.stringify(snap.room.legacyState || null) + '|' + snap.room.legacyGame;
+  const serverGame = snap.session && snap.session.gameType;
+  const sig = JSON.stringify(snap.room.legacyState || null) + '|' + snap.room.legacyGame + '|' + (serverGame || '');
   if (sig !== _lastStateSig) {
     _lastStateSig = sig;
-    if (snap.room.legacyState && snap.room.legacyState.state) applyRemoteState(snap.room.legacyState);
+    if (snap.room.legacyState && snap.room.legacyState.state) {
+      applyRemoteState(snap.room.legacyState, serverGame);
+    } else if (serverGame && serverGame !== activeGame) {
+      activeGame = serverGame;
+      buildNav();
+      buildMain();
+    }
   }
 
   // The host waits on the landing/invite screen; the moment the server says a
