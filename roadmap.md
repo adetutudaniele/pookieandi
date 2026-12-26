@@ -14,6 +14,7 @@
 - [x] Client engine adapter (public/pk-engine.js) wired in, visuals unchanged
 - [x] Rooms, chat, scores, presence now server-authoritative
 - [x] Reconnect via participant token, realtime resubscribe
+- [ ] Shared game selection follows the server's one active session; either player may select
 
 ## Phase 3 — Representative games
 - [ ] Deep Questions, Finish My Sentence, Two Truths & a Lie, Rate Us, 20 Questions

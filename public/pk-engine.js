@@ -139,7 +139,12 @@
   };
 
   engine.startGame = function (gameType) {
-    return call('start_game', { participant_token: engine.token, game_type: gameType }).then(adopt);
+    // A competing selection may replace this session while the request is in
+    // flight. Re-read the current server winner instead of trusting an older
+    // mutation response as the UI's latest truth.
+    return call('start_game', { participant_token: engine.token, game_type: gameType }).then(function () {
+      return engine.refresh();
+    });
   };
   engine.rematch = function (gameType) {
     return call('start_rematch', { participant_token: engine.token, game_type: gameType }).then(adopt);

@@ -273,35 +273,57 @@ async function joinRoom(body: any) {
 }
 
 async function startSession(me: Participant, gameType: string, rematch: boolean) {
-  getEngine(gameType); // validates the game exists
+  const engine = getEngine(gameType); // validates the game exists
+  const room = await loadRoom(me.room_id);
+  const content = getContent(gameType);
+  const state = engine.initialState({ content, shown: shownFor(room, gameType), roundNumber: 1 });
+
   const existing = await activeSession(me.room_id);
   if (existing) {
     if (!rematch && existing.game_type === gameType) {
       return snapshot(me);
     }
-    // finish the current session rather than destroying it
-    await admin.from("game_sessions")
+    // Complete only the session observed above. Concurrent selections then
+    // race on the existing partial unique index; exactly one new session wins.
+    const { error: completeError } = await admin.from("game_sessions")
       .update({ status: "COMPLETE", completed_at: new Date().toISOString() })
-      .eq("id", existing.id);
+      .eq("id", existing.id)
+      .eq("status", "ACTIVE");
+    if (completeError) throw new EngineError("Could not change games. Please try again.", "START_FAILED");
   }
 
-  const { data: session } = await admin.from("game_sessions")
+  const { data: session, error: sessionError } = await admin.from("game_sessions")
     .insert({ room_id: me.room_id, game_type: gameType, status: "ACTIVE", round_number: 1 })
     .select().maybeSingle();
 
-  const room = await loadRoom(me.room_id);
-  const engine = getEngine(gameType);
-  const content = getContent(gameType);
-  const state = engine.initialState({ content, shown: shownFor(room, gameType), roundNumber: 1 });
+  if (sessionError) {
+    if (sessionError.code === "23505" && await activeSession(me.room_id)) {
+      // Another player's simultaneous selection owns the room now. Return its
+      // state so this caller follows the same server-selected session.
+      return snapshot(me);
+    }
+    console.error("game session insert failed", sessionError.code);
+    throw new EngineError("Could not start this game. Please try again.", "START_FAILED");
+  }
+  if (!session) throw new EngineError("Could not start this game. Please try again.", "START_FAILED");
 
-  await admin.from("rounds").insert({
+  const { error: roundError } = await admin.from("rounds").insert({
     game_session_id: session!.id,
     round_number: 1,
     state,
     status: "ACTIVE",
   });
+  if (roundError) {
+    await admin.from("game_sessions").update({ status: "COMPLETE", completed_at: new Date().toISOString() })
+      .eq("id", session.id).eq("status", "ACTIVE");
+    console.error("initial round insert failed", roundError.code);
+    throw new EngineError("Could not start this game. Please try again.", "START_FAILED");
+  }
   await rememberPrompt(room, gameType, state.promptIndex);
-  await admin.from("rooms").update({ active_game: gameType }).eq("id", me.room_id);
+  const winner = await activeSession(me.room_id);
+  if (winner?.id === session.id) {
+    await admin.from("rooms").update({ active_game: gameType }).eq("id", me.room_id);
+  }
   return snapshot(me);
 }
 

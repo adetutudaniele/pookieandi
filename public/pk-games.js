@@ -271,9 +271,13 @@
     window.switchGame = function (id) {
       var r = origSwitch.apply(this, arguments);
       if (MIGRATED[id] && inRoom()) {
-        var snap = E().snapshot;
-        if (!snap || !snap.session || snap.session.gameType !== id) run(E().startGame(id));
-        else { lastSig = null; mapState(snap); origBuild(); }
+        // The shared selector now starts the server session itself; don't
+        // submit a second selection before its authoritative snapshot arrives.
+        if (!r || typeof r.then !== 'function') {
+          var snap = E().snapshot;
+          if (!snap || !snap.session || snap.session.gameType !== id) run(E().startGame(id));
+          else { lastSig = null; mapState(snap); origBuild(); }
+        }
       }
       return r;
     };
